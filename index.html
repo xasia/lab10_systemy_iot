@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>GitHub Kolaż</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f0f0; padding: 20px; }
+        h1 { text-align: center; }
+        .collage {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 300px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .card img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+        .info { padding: 15px; }
+        .weather { font-weight: bold; color: #555; margin-bottom: 10px; }
+        .quote { font-style: italic; color: #333; }
+        .user-title {
+            background: #333; color: white; padding: 5px 10px; font-size: 0.8em;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Kolaż GitHub</h1>
+    <div class="collage" id="app"></div>
+
+    <script>
+        // --- LISTA UŻYTKOWNIKÓW I ICH REPOZYTORIÓW ---
+        // Tutaj wpisz dane swoje i kolegów/koleżanek w formacie: ['login', 'nazwa-repo']
+        const users = [
+            ['TwojLogin', 'NazwaTwojegoRepo'],
+            ['InnyUzytkownik1', 'JegoRepo'],
+            ['InnyUzytkownik2', 'JejRepo']
+        ];
+
+        const container = document.getElementById('app');
+
+        users.forEach(async ([user, repo]) => {
+            // Budujemy URL do plików raw
+            const baseUrl = `https://raw.githubusercontent.com/${user}/${repo}/main`;
+            // UWAGA: Jeśli repozytorium ma branch 'master' zamiast 'main', zmień powyżej 'main' na 'master'
+
+            try {
+                // Pobieranie danych
+                const weatherReq = await fetch(`${baseUrl}/pogoda.txt`);
+                const quoteReq = await fetch(`${baseUrl}/sentencja.txt`);
+
+                // Jeśli plik nie istnieje, wstaw tekst zastępczy
+                const weather = weatherReq.ok ? await weatherReq.text() : "Brak danych";
+                const quote = quoteReq.ok ? await quoteReq.text() : "Brak danych";
+                const imageUrl = `${baseUrl}/zdjecie.jpg?t=${new Date().getTime()}`; // timestamp omija cache
+
+                // Tworzenie elementu HTML
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="user-title">@${user}</div>
+                    <img src="${imageUrl}" onerror="this.src='https://via.placeholder.com/300?text=Brak+Zdjecia'">
+                    <div class="info">
+                        <div class="weather">🌡️ ${weather}</div>
+                        <div class="quote">“${quote}”</div>
+                    </div>
+                `;
+                container.appendChild(card);
+
+            } catch (error) {
+                console.error(`Błąd dla użytkownika ${user}`, error);
+            }
+        });
+    </script>
+</body>
+</html>
